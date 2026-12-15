@@ -200,12 +200,6 @@ input[type=file]{display:none}
 #cam .ok{justify-self:end;background:#fff;color:#14202e;border:0;font-size:17px;min-height:48px}
 #cam .ct button{background:transparent;color:#fff;border-color:#555}
 </style>
-<style>
-#loop{position:fixed;inset:0;background:var(--band);color:#fff;z-index:30;display:none;flex-direction:column;justify-content:center;gap:16px;padding:24px 24px calc(24px + env(safe-area-inset-bottom))}
-#loop p{font-size:22px;text-align:center;margin:0}#loop b{font-family:"Barlow Condensed",sans-serif;font-size:72px;display:block;color:#e8a066;line-height:1}
-#loop button{min-height:64px;font-size:20px;margin-top:24px}#loop .lh{font-size:18px;color:#c9d6ea}#loop small{font-size:15px}
-</style>
-<div id="loop" role="dialog" aria-modal="true" aria-label="Fotos"><p><b id="loop-n">1</b>fotos de esta prenda</p><p class="lh">Abriendo la cámara…<br><small>Si no se abre, toca la pantalla</small></p><button class="pri" id="loop-ok">Listo</button></div>
 <div id="cam" role="dialog" aria-modal="true" aria-label="Cámara">
   <div class="ct"><span id="cam-res">Abriendo cámara…</span><button id="cam-x">Cerrar</button></div>
   <video id="cam-v" playsinline muted autoplay></video>
@@ -327,55 +321,44 @@ async function addFiles(files){
     finally{pending--;renderFotos()}
   }
 }
-/* ---------- cámara: varias fotos seguidas, en calidad de foto ---------- */
-// Usa takePhoto(), que hace una foto real con la cámara (no una captura del vídeo).
-// Si el iPhone no lo permite, usa la cámara del sistema en bucle: «Otra foto» / «Listo».
-let stream=null,ic=null,opts={},camN=0,cola=Promise.resolve(),enBucle=false;
+/* ---------- cámara dentro de la app: fotos seguidas y «Listo» ---------- */
+// Toma cada foto de la imagen de la cámara, a la máxima resolución que dé el iPhone.
+let stream=null,camN=0;
 async function abrirCam(){
-  if(!("ImageCapture" in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){bucle();return}
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1440}}})}
-  catch(e){bucle();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("#in-cam").click();return}
+  $("#cam-res").textContent="Abriendo cámara…";$("#cam-last").innerHTML="";camN=0;
+  $("#cam").style.display="flex";document.body.style.overflow="hidden";
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:4032},height:{ideal:3024}}})}
+  catch(e){cerrarCam();toast("No se pudo abrir la cámara. Revisa en Ajustes → Safari → Cámara que esté en «Permitir».");return}
   const tr=stream.getVideoTracks()[0];
-  try{ic=new ImageCapture(tr);const pc=await ic.getPhotoCapabilities();opts={};
-    if(pc&&pc.imageWidth&&pc.imageWidth.max){opts.imageWidth=pc.imageWidth.max;opts.imageHeight=pc.imageHeight.max}}
-  catch{ic=null}
-  if(!ic){cerrarCam(true);bucle();return}
-  const v=$("#cam-v");v.srcObject=stream;camN=0;$("#cam-last").innerHTML="";
-  $("#cam-res").textContent="Cámara lista";$("#cam").style.display="flex";document.body.style.overflow="hidden";
-  await v.play().catch(()=>{});
+  try{const c=tr.getCapabilities&&tr.getCapabilities();
+    if(c&&c.width&&c.height&&c.width.max){const w=Math.max(c.width.max,c.height.max),h=Math.min(c.width.max,c.height.max);
+      await tr.applyConstraints({width:{ideal:w},height:{ideal:h}})}}catch{}
+  const v=$("#cam-v");v.srcObject=stream;await v.play().catch(()=>{});
 }
-function cerrarCam(silencio){
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}ic=null;
-  $("#cam-v").srcObject=null;$("#cam").style.display="none";document.body.style.overflow="";if(!silencio)renderFotos();
+function cerrarCam(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  $("#cam-v").srcObject=null;$("#cam").style.display="none";document.body.style.overflow="";renderFotos();
 }
-async function guardarBlob(b){const buf=await b.arrayBuffer();const id=uid("f");await store.putFoto(id,{buf,type:b.type||"image/jpeg"});draft.fotos.push(id);draft.nuevas.push(id);saveDraft();return id}
+function mostrarRes(){const v=$("#cam-v");if(v.videoWidth)$("#cam-res").textContent=`${v.videoWidth}×${v.videoHeight} · ${(v.videoWidth*v.videoHeight/1e6).toFixed(1)} MP`}
+$("#cam-v").addEventListener("loadedmetadata",mostrarRes);$("#cam-v").addEventListener("resize",mostrarRes);
 $("#cam-shot").onclick=()=>{
-  if(!ic)return;
-  const v=$("#cam-v");v.style.opacity=".2";setTimeout(()=>v.style.opacity="1",120);
-  camN++;pending++;$("#cam-last").innerHTML=`<b>${camN}</b>`;
-  const n=camN;
-  cola=cola.then(async()=>{
-    try{
-      const b=await ic.takePhoto(opts);
-      await guardarBlob(b);
-      const bm=await createImageBitmap(b).catch(()=>null);
-      if(bm)$("#cam-res").textContent=`Foto ${n}: ${bm.width}×${bm.height} · ${(bm.width*bm.height/1e6).toFixed(1)} MP`;
-      $("#cam-last").innerHTML=`<img src="${URL.createObjectURL(b)}" alt=""><b>${n}</b>`;
-    }catch(e){
-      toast("Este iPhone no deja hacer fotos seguidas en calidad completa. Usamos la cámara del sistema.");
-      cerrarCam(true);bucle();
-    }finally{pending--;if($("#cam").style.display!=="flex")renderFotos()}
-  });
+  const v=$("#cam-v");if(!v.videoWidth)return;
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  v.style.opacity=".2";setTimeout(()=>v.style.opacity="1",120);
+  camN++;const n=camN;
+  $("#cam-last").innerHTML=`<img src="${c.toDataURL("image/jpeg",.3)}" alt=""><b>${n}</b>`;
+  pending++;
+  c.toBlob(async b=>{
+    try{if(!b)throw new Error("no se pudo crear la foto");const buf=await b.arrayBuffer();const id=uid("f");
+      await store.putFoto(id,{buf,type:"image/jpeg"});draft.fotos.push(id);draft.nuevas.push(id);saveDraft()}
+    catch(e){toast("No se pudo guardar una foto ("+(e&&e.message||"error")+")")}
+    finally{pending--;if($("#cam").style.display!=="flex")renderFotos()}
+  },"image/jpeg",.95);
 };
-$("#cam-ok").onclick=()=>cerrarCam();
-$("#cam-x").onclick=()=>cerrarCam();
+$("#cam-ok").onclick=cerrarCam;
+$("#cam-x").onclick=cerrarCam;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream)cerrarCam()});
-/* modo de respaldo: cámara del sistema, foto a foto, sin volver al formulario */
-function bucle(){enBucle=true;$("#in-cam").click()}
-// Tras cada foto, intenta abrir la cámara otra vez sola. Si iOS lo impide, un toque en cualquier sitio la abre.
-$("#in-cam").addEventListener("change",()=>{if(!enBucle)return;setTimeout(()=>{$("#loop-n").textContent=draft.fotos.length+pending;$("#loop").style.display="flex";$("#in-cam").click()},300)});
-$("#loop").addEventListener("click",e=>{if(e.target.closest("#loop-ok"))return;$("#in-cam").click()});
-$("#loop-ok").onclick=()=>{enBucle=false;$("#loop").style.display="none";renderFotos()};
 $("#b-cam").onclick=abrirCam;
 $("#b-gal").onclick=()=>$("#in-gal").click();
 ["#in-cam","#in-gal"].forEach(s=>$(s).addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";addFiles(fs)}));
