@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estudio Vinted</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estudio Vinted">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#0f1724);--card:light-dark(#fffdf8,#18233a);--ink:light-dark(#14202e,#eef1f6);--mute:light-dark(#5b6572,#9fabbd);--line:light-dark(#dcd3c4,#2b3a55);--ind:light-dark(#1f3a5f,#9dbbe6);--band:light-dark(#1f3a5f,#132744);--cu:light-dark(#a9561f,#e8a066);--cuink:light-dark(#fff,#1a1206)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,-apple-system,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,-apple-system,system-ui,sans-serif;line-height:1.05;margin:0;font-weight:700}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer;font-weight:600}
+button.pri{background:var(--cu);border-color:var(--cu);color:var(--cuink)}button:disabled{opacity:.45}
+input,textarea{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}.mute{color:var(--mute)}
+.wrap{max-width:720px;margin:0 auto;padding:0 calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding-top:calc(12px + env(safe-area-inset-top))}
+.top h1{font-size:30px}
+.tabs{display:flex;gap:4px;margin-top:6px}
+.tabs button{background:transparent;border:0;border-bottom:4px solid transparent;border-radius:0;color:#dfe8f5;font-size:17px;padding:0 12px}
+.tabs button[aria-selected=true]{border-bottom-color:#e8a066;color:#fff}
+.cnt{display:inline-block;min-width:24px;padding:0 6px;margin-left:6px;border-radius:999px;background:#e8a066;color:#1a1206;font-size:14px}
+</style>
+<header class="top">
+  <div class="wrap">
+    <h1>Estudio Vinted</h1>
+    <nav class="tabs" role="tablist">
+      <button id="t-alta" role="tab" aria-selected="true">Nueva prenda</button>
+      <button id="t-lista" role="tab" aria-selected="false">Prendas<span class="cnt" id="cnt-sub">0</span></button>
+    </nav>
+  </div>
+</header>
+
+<style>
+#alta{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.tag{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:14px}
+.tag .num{font-size:60px;color:var(--cu)}.tag p{margin:0;font-size:15px}.tag b{display:block;font-size:17px}
+#edit-bar{display:none;margin-top:10px;gap:8px;align-items:center;flex-wrap:wrap}
+section.blk{margin-top:22px}section.blk h2{font-size:24px;margin-bottom:8px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}.row2>*{flex:1 1 140px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px}
+.ph{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x,.ph .st{position:absolute;top:4px;min-height:40px;width:40px;padding:0;border-radius:999px;background:rgba(10,18,30,.72);color:#fff;border:0;font-size:18px}
+.ph .x{right:4px}.ph .st{left:4px}
+.ph .cov{position:absolute;left:0;right:0;bottom:0;background:var(--cu);color:var(--cuink);font-size:13px;font-weight:600;text-align:center}
+.ph.up{display:grid;place-items:center;font-size:14px;color:var(--mute);border:2px dashed var(--line);background:transparent}
+.fl{display:block;font-weight:600;margin:14px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{min-height:42px;border-radius:999px;font-weight:500;padding:0 14px}
+.chip.on{background:var(--ind);border-color:var(--ind);color:var(--bg)}
+.meds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.med{position:relative}.med input{padding-right:40px;font-size:20px;font-weight:600}
+.med span{position:absolute;right:12px;bottom:10px;color:var(--mute)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;min-height:44px}.chk input{width:24px;min-height:24px;height:24px;flex:none}
+details{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 14px 14px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+summary small{font-weight:400;margin-left:6px}
+.prev{margin-top:18px;padding:12px 14px;border-left:4px solid var(--cu);background:var(--card);border-radius:0 10px 10px 0}
+.prev pre{white-space:pre-wrap;font:15px/1.45 inherit;margin:8px 0 0;font-family:inherit}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--band);padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .wrap{display:flex;gap:8px}.bar .pri{flex:1;font-size:18px;min-height:52px}
+.bar .sec{background:transparent;color:#fff;border-color:#4a6488}
+input[type=file]{display:none}
+</style>
+<main id="alta" class="wrap">
+  <div class="tag">
+    <div class="num" id="big">#0001</div>
+    <div><b id="tag-t">Número de esta prenda</b><p class="mute">Escríbelo en una pinza o etiqueta y déjalo con el pantalón.</p></div>
+  </div>
+  <div id="edit-bar"><span class="mute">Estás editando una prenda ya guardada.</span><button id="b-cancel">Cancelar edición</button></div>
+
+  <section class="blk">
+    <h2>Fotos</h2>
+    <div class="row2">
+      <button class="pri" id="b-cam">Hacer fotos</button>
+      <button id="b-gal">Elegir de la galería</button>
+    </div>
+    <input type="file" id="in-cam" accept="image/*" capture="environment">
+    <input type="file" id="in-gal" accept="image/*" multiple>
+    <p class="mute" style="font-size:14px;margin:8px 0 0">La primera es la portada. Toca ★ en otra para cambiarla.</p>
+    <div class="fotos" id="fotos"></div>
+  </section>
+
+  <section class="blk">
+    <h2>Pantalón</h2>
+    <label class="fl" for="f-modelo">Modelo</label><input id="f-modelo" data-f="modelo" placeholder="501, 505, 512…" enterkeyhint="next">
+    <div class="chips" data-for="modelo"></div>
+    <label class="fl" for="f-corte">Corte</label><input id="f-corte" data-f="corte" placeholder="Straight, Baggy…" enterkeyhint="next">
+    <div class="chips" data-for="corte"></div>
+    <div class="row2">
+      <div><label class="fl" for="f-w">Talla W</label><input id="f-w" data-f="w" inputmode="numeric" placeholder="32" enterkeyhint="next"></div>
+      <div><label class="fl" for="f-l">Talla L</label><input id="f-l" data-f="l" inputmode="numeric" placeholder="34" enterkeyhint="next"></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <h2>Medidas en plano</h2>
+    <div class="meds" id="meds"></div>
+  </section>
+
+  <details id="mas">
+    <summary>Más opciones <small class="mute" id="mas-res"></small></summary>
+    <div class="row2">
+      <div><label class="fl" for="f-marca">Marca</label><input id="f-marca" data-f="marca"></div>
+      <div><label class="fl" for="f-tipo">Tipo</label><input id="f-tipo" data-f="tipo"></div>
+    </div>
+    <label class="fl" for="f-color">Color (sale al final del título)</label><input id="f-color" data-f="color">
+    <div class="chips" data-for="color"></div>
+    <span class="fl">Estado</span><div class="chips" data-for="cond"></div>
+    <label class="fl" for="f-defectos">Defectos (vacío = «Sin defectos»)</label><input id="f-defectos" data-f="defectos" placeholder="Pequeña mancha en la rodilla">
+    <label class="chk"><input type="checkbox" id="f-conModelo"> Fotos con la prenda puesta (añade la altura del modelo)</label>
+    <div class="row2">
+      <div><label class="fl" for="f-precio">Precio</label><input id="f-precio" data-f="precio" inputmode="decimal" placeholder="20"></div>
+      <div><label class="fl" for="f-notas">Notas internas</label><input id="f-notas" data-f="notas"></div>
+    </div>
+  </details>
+
+  <div class="prev"><span class="mute">Así saldrá el anuncio</span><br><b id="prev-t">—</b><pre id="prev-d"></pre></div>
+</main>
+<div class="bar" id="bar"><div class="wrap"><button class="sec" id="b-vaciar">Vaciar</button><button class="pri" id="b-save">Guardar prenda</button></div></div>
+
+<style>
+#lista{display:none;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.items{display:grid;gap:8px;margin-top:12px}
+.it{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;font-weight:400}
+.it .th{width:72px;height:96px;border-radius:8px;background:var(--line);overflow:hidden}.it .th img{width:100%;height:100%;object-fit:cover;display:block}
+.it .num{font-size:26px;color:var(--cu)}.it .tt{font-weight:600;line-height:1.25}.it small{color:var(--mute);font-size:14px}
+.empty{padding:28px 4px;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+</style>
+<main id="lista" class="wrap">
+  <div class="filt" id="filt"></div>
+  <div class="items" id="items"></div>
+  <div class="tools"><button id="b-csv">Exportar a Excel (CSV)</button></div>
+  <details id="ajustes">
+    <summary>Texto fijo de las descripciones</summary>
+    <label class="fl" for="a-altura">Altura del modelo (cm)</label><input id="a-altura" inputmode="numeric">
+    <label class="fl" for="a-pie">Frase final (envío, descuentos)</label><textarea id="a-pie" rows="2"></textarea>
+    <label class="fl" for="a-cierre">Cierre</label><input id="a-cierre">
+    <div class="tools"><button class="pri" id="b-aj">Guardar</button><button id="b-ajdef">Volver al texto original</button></div>
+    <p class="mute" id="uso" style="font-size:14px"></p>
+  </details>
+  <p class="mute" style="font-size:14px;margin-top:18px">Todo se guarda en este móvil. Si borras la app de la pantalla de inicio, se borran también las prendas y fotos que no hayas guardado en el carrete.</p>
+</main>
+
+<style>
+#det{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:10;display:none;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+#det .hd{position:sticky;top:0;background:var(--band);color:#fff;z-index:2;padding-top:env(safe-area-inset-top)}
+#det .hd .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+#det .hd .num{font-size:34px}#det .hd button{background:transparent;color:#fff;border-color:#4a6488}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 0 4px}
+.car figure{flex:0 0 78%;margin:0;scroll-snap-align:center}
+.car img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block;background:var(--line)}
+.car figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+.nav{display:flex;gap:8px}.nav .pri{flex:1}
+.box{margin-top:16px}.box h3{font-size:22px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.box h3 button{font:600 16px/1 Barlow,-apple-system,system-ui,sans-serif}
+.txt{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin-top:6px;user-select:text;-webkit-user-select:text}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600;background:var(--line)}
+</style>
+<div id="det" role="dialog" aria-modal="true" aria-labelledby="d-num">
+  <div class="hd"><div class="wrap"><h2 class="num" id="d-num"></h2><button id="d-close">Cerrar</button></div></div>
+  <div class="wrap" id="d-body"></div>
+</div>
+
+<style>
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;max-width:92vw;font-weight:500;display:none}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<style>
+#cam{position:fixed;inset:0;background:#000;color:#fff;z-index:30;display:none;flex-direction:column}
+#cam .ct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;font-size:14px}
+#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000;transition:opacity .12s}
+#cam .cb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+#cam .last{position:relative;width:60px;height:60px;border-radius:10px;overflow:hidden;background:#222;border:2px solid #fff}
+#cam .last img{width:100%;height:100%;object-fit:cover;display:block}
+#cam .last b{position:absolute;right:2px;bottom:2px;background:#e8a066;color:#1a1206;border-radius:999px;padding:0 6px;font-size:13px}
+.shut{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:#e8a066;padding:0}
+.shut:active{transform:scale(.93)}
+#cam .ok{justify-self:end;background:#fff;color:#14202e;border:0;font-size:17px;min-height:48px}
+#cam .ct button{background:transparent;color:#fff;border-color:#555}
+</style>
+<style>
+#loop{position:fixed;inset:0;background:var(--band);color:#fff;z-index:30;display:none;flex-direction:column;justify-content:center;gap:16px;padding:24px 24px calc(24px + env(safe-area-inset-bottom))}
+#loop p{font-size:22px;text-align:center;margin:0}#loop b{font-family:"Barlow Condensed",sans-serif;font-size:72px;display:block;color:#e8a066;line-height:1}
+#loop button{min-height:64px;font-size:20px;margin-top:24px}#loop .lh{font-size:18px;color:#c9d6ea}#loop small{font-size:15px}
+</style>
+<div id="loop" role="dialog" aria-modal="true" aria-label="Fotos"><p><b id="loop-n">1</b>fotos de esta prenda</p><p class="lh">Abriendo la cámara…<br><small>Si no se abre, toca la pantalla</small></p><button class="pri" id="loop-ok">Listo</button></div>
+<div id="cam" role="dialog" aria-modal="true" aria-label="Cámara">
+  <div class="ct"><span id="cam-res">Abriendo cámara…</span><button id="cam-x">Cerrar</button></div>
+  <video id="cam-v" playsinline muted autoplay></video>
+  <div class="cb">
+    <div class="last" id="cam-last"></div>
+    <button class="shut" id="cam-shot" aria-label="Hacer foto"></button>
+    <button class="ok" id="cam-ok">Listo</button>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>"#"+String(n).padStart(4,"0");
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const CHIPS={modelo:["501","505","511","512","550","560","501 CT"],corte:["Straight","Slim","Regular","Baggy","Tapered","Bootcut","Relaxed","Skinny"],color:["Azul claro","Azul medio","Azul oscuro","Negro","Gris","Blanco","Beige"],cond:["Nuevo con etiquetas","Nuevo sin etiquetas","Muy bueno","Bueno","Satisfactorio"]};
+const FRASE={"Nuevo con etiquetas":"nuevo con etiquetas","Nuevo sin etiquetas":"nuevo sin etiquetas","Muy bueno":"en muy buen estado","Bueno":"en buen estado","Satisfactorio":"en estado aceptable"};
+const MEDS=[["cintura","Cintura"],["muslo","Muslo"],["longitud","Longitud"],["tobillo","Tobillo"]];
+const FIELDS=["tipo","marca","modelo","corte","w","l","color","cond","defectos","cintura","muslo","longitud","tobillo","precio","notas"];
+const ESTADOS=[["por_subir","Por subir"],["publicada","Publicadas"],["vendida","Vendidas"]];
+const DEF={altura:"179",pie:"Envío en 24-48 h. Descuento si compras varias prendas…",cierre:"Cualquier duda escríbeme"};
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+/* ---------- almacenamiento en el móvil (IndexedDB) ---------- */
+const store=(()=>{
+  let p;
+  const open=()=>p||(p=new Promise((ok,ko)=>{const r=indexedDB.open("estudio-vinted",1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("prendas",{keyPath:"id"});d.createObjectStore("fotos")};
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}));
+  const run=async(name,mode,fn)=>{const d=await open();return new Promise((ok,ko)=>{const t=d.transaction(name,mode);const r=fn(t.objectStore(name));t.oncomplete=()=>ok(r?r.result:undefined);t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)})};
+  return{
+    all:()=>run("prendas","readonly",s=>s.getAll()),
+    put:v=>run("prendas","readwrite",s=>s.put(v)),
+    del:id=>run("prendas","readwrite",s=>s.delete(id)),
+    putFoto:(id,buf)=>run("fotos","readwrite",s=>s.put(buf,id)),
+    getFoto:id=>run("fotos","readonly",s=>s.get(id)),
+    delFoto:id=>run("fotos","readwrite",s=>s.delete(id))
+  };
+})();
+const urls=new Map();
+const leer=v=>!v?null:(v instanceof ArrayBuffer?{buf:v,type:"image/jpeg"}:v);
+const EXT={"image/jpeg":"jpg","image/png":"png","image/heic":"heic","image/heif":"heif","image/webp":"webp"};
+async function fotoUrl(id){if(urls.has(id))return urls.get(id);const f=leer(await store.getFoto(id));if(!f)return"";const u=URL.createObjectURL(new Blob([f.buf],{type:f.type}));urls.set(id,u);return u}
+function hidratar(root){root.querySelectorAll("img[data-foto]").forEach(async im=>{const u=await fotoUrl(im.dataset.foto).catch(()=>"");if(u)im.src=u})}
+async function borrarFoto(id){if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}await store.delFoto(id).catch(()=>{})}
+
+let items=[],cfg={...DEF,...ls.get("ev-cfg",{})},filtro="por_subir",openId=null,pending=0;
+function blank(p){return{tipo:p?.tipo||"Pantalón vaquero",marca:p?.marca||"Levi's",conModelo:p?p.conModelo:true,cond:"Muy bueno",fotos:[],nuevas:[],borrar:[],editId:null,modelo:"",corte:"",w:"",l:"",color:"",defectos:"",cintura:"",muslo:"",longitud:"",tobillo:"",precio:"",notas:""}}
+let draft=ls.get("ev-draft",null);if(!draft||!Array.isArray(draft.fotos))draft=blank(null);
+const saveDraft=()=>ls.set("ev-draft",draft);
+
+/* ---------- textos ---------- */
+function titulo(p){
+  const wl=[p.w&&"W"+p.w,p.l&&"L"+p.l].filter(Boolean).join(" ");
+  return [p.marca,p.modelo,p.corte,wl,(p.color||"").toLowerCase()].map(s=>String(s||"").trim()).filter(Boolean).join(" ");
+}
+function descripcion(p){
+  const b=[];
+  const l1=[p.tipo,p.marca,p.modelo,p.corte&&"corte "+p.corte.toLowerCase()].filter(Boolean).join(" ");
+  const fr=FRASE[p.cond]||"";
+  b.push((l1+(fr?" "+fr:"")).trim()+".");
+  const t=[];
+  if(p.w||p.l)t.push("Talla de etiqueta: "+[p.w&&"W"+p.w,p.l&&"L"+p.l].filter(Boolean).join(" ")+".");
+  if(p.conModelo&&cfg.altura)t.push("Altura modelo: "+cfg.altura+" cm");
+  if(t.length)b.push(t.join("\n"));
+  const m=MEDS.filter(([k])=>String(p[k]||"").trim()).map(([k,n])=>n+": "+String(p[k]).trim().replace(".",",")+" cm");
+  if(m.length)b.push(m.join("\n"));
+  b.push(((p.defectos?"Detalle: "+p.defectos.trim().replace(/\.$/,"")+" (ver fotos).":"Sin defectos.")+" "+(cfg.pie||"")).trim());
+  if(cfg.cierre)b.push(cfg.cierre);
+  return b.join("\n\n");
+}
+const nextNum=()=>items.reduce((m,i)=>Math.max(m,+i.num||0),0)+1;
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3200)}
+
+/* ---------- formulario ---------- */
+$("#meds").innerHTML=MEDS.map(([k,n])=>`<div class="med"><label class="fl" for="f-${k}">${n}</label><input id="f-${k}" data-f="${k}" inputmode="decimal" enterkeyhint="next"><span>cm</span></div>`).join("");
+document.querySelectorAll(".chips[data-for]").forEach(c=>{const f=c.dataset.for;c.innerHTML=CHIPS[f].map(v=>`<button type="button" class="chip" data-f="${f}" data-v="${esc(v)}">${esc(v)}</button>`).join("")});
+function fillForm(){
+  FIELDS.forEach(k=>{const i=document.getElementById("f-"+k);if(i)i.value=draft[k]||""});
+  $("#f-conModelo").checked=!!draft.conModelo;
+  paintChips();renderTag();renderFotos();
+}
+function paintChips(){document.querySelectorAll("#alta .chip").forEach(b=>b.classList.toggle("on",draft[b.dataset.f]===b.dataset.v))}
+function renderTag(){
+  const ed=draft.editId&&items.find(i=>i.id===draft.editId);
+  $("#big").textContent=pad(ed?ed.num:nextNum());
+  $("#tag-t").textContent=ed?"Editando esta prenda":"Número de esta prenda";
+  $("#edit-bar").style.display=draft.editId?"flex":"none";
+  $("#b-vaciar").style.display=draft.editId?"none":"";
+  $("#b-save").textContent=draft.editId?"Guardar cambios":"Guardar prenda";
+  $("#prev-t").textContent=titulo(draft)||"—";
+  $("#prev-d").textContent=descripcion(draft);
+  $("#mas-res").textContent="· "+[draft.marca,draft.cond,draft.defectos?"con defectos":"sin defectos",draft.conModelo?"con modelo":""].filter(Boolean).join(", ");
+}
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f||!e.target.id.startsWith("f-"))return;draft[f]=e.target.value;saveDraft();paintChips();renderTag()});
+$("#f-conModelo").addEventListener("change",e=>{draft.conModelo=e.target.checked;saveDraft();renderTag()});
+$("#alta").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const f=b.dataset.f;draft[f]=draft[f]===b.dataset.v&&f!=="cond"?"":b.dataset.v;const i=document.getElementById("f-"+f);if(i)i.value=draft[f];saveDraft();paintChips();renderTag()});
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.target.tagName!=="INPUT"||!e.target.id.startsWith("f-"))return;e.preventDefault();const all=[...document.querySelectorAll("#alta input[id^=f-]:not([type=checkbox])")].filter(x=>x.offsetParent);const n=all[all.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()});
+
+/* ---------- fotos ---------- */
+function renderFotos(){
+  const h=draft.fotos.map((id,i)=>`<div class="ph"><img data-foto="${esc(id)}" alt="Foto ${i+1}">${i?`<button class="st" data-cov="${esc(id)}" aria-label="Usar como portada">★</button>`:`<div class="cov">Portada</div>`}<button class="x" data-del="${esc(id)}" aria-label="Quitar foto">✕</button></div>`).join("");
+  $("#fotos").innerHTML=h+Array.from({length:pending},()=>`<div class="ph up">Guardando…</div>`).join("");
+  hidratar($("#fotos"));
+}
+$("#fotos").addEventListener("click",e=>{
+  const c=e.target.closest("[data-cov]"),d=e.target.closest("[data-del]");
+  if(c){const id=c.dataset.cov;draft.fotos=[id,...draft.fotos.filter(x=>x!==id)];saveDraft();renderFotos()}
+  if(d){const id=d.dataset.del;draft.fotos=draft.fotos.filter(x=>x!==id);
+    if(draft.nuevas.includes(id)){draft.nuevas=draft.nuevas.filter(x=>x!==id);borrarFoto(id)}else draft.borrar.push(id);
+    saveDraft();renderFotos()}
+});
+async function addFiles(files){
+  for(const f of files){
+    pending++;renderFotos();
+    try{const buf=await f.arrayBuffer();const id=uid("f");await store.putFoto(id,{buf,type:f.type||"image/jpeg"});draft.fotos.push(id);draft.nuevas.push(id);saveDraft()}
+    catch(e){toast(e&&e.name==="QuotaExceededError"?"El móvil no tiene más espacio para fotos: borra fotos de prendas vendidas":"No se pudo guardar una foto ("+(e&&e.message||"error")+")")}
+    finally{pending--;renderFotos()}
+  }
+}
+/* ---------- cámara: varias fotos seguidas, en calidad de foto ---------- */
+// Usa takePhoto(), que hace una foto real con la cámara (no una captura del vídeo).
+// Si el iPhone no lo permite, usa la cámara del sistema en bucle: «Otra foto» / «Listo».
+let stream=null,ic=null,opts={},camN=0,cola=Promise.resolve(),enBucle=false;
+async function abrirCam(){
+  if(!("ImageCapture" in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){bucle();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1440}}})}
+  catch(e){bucle();return}
+  const tr=stream.getVideoTracks()[0];
+  try{ic=new ImageCapture(tr);const pc=await ic.getPhotoCapabilities();opts={};
+    if(pc&&pc.imageWidth&&pc.imageWidth.max){opts.imageWidth=pc.imageWidth.max;opts.imageHeight=pc.imageHeight.max}}
+  catch{ic=null}
+  if(!ic){cerrarCam(true);bucle();return}
+  const v=$("#cam-v");v.srcObject=stream;camN=0;$("#cam-last").innerHTML="";
+  $("#cam-res").textContent="Cámara lista";$("#cam").style.display="flex";document.body.style.overflow="hidden";
+  await v.play().catch(()=>{});
+}
+function cerrarCam(silencio){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}ic=null;
+  $("#cam-v").srcObject=null;$("#cam").style.display="none";document.body.style.overflow="";if(!silencio)renderFotos();
+}
+async function guardarBlob(b){const buf=await b.arrayBuffer();const id=uid("f");await store.putFoto(id,{buf,type:b.type||"image/jpeg"});draft.fotos.push(id);draft.nuevas.push(id);saveDraft();return id}
+$("#cam-shot").onclick=()=>{
+  if(!ic)return;
+  const v=$("#cam-v");v.style.opacity=".2";setTimeout(()=>v.style.opacity="1",120);
+  camN++;pending++;$("#cam-last").innerHTML=`<b>${camN}</b>`;
+  const n=camN;
+  cola=cola.then(async()=>{
+    try{
+      const b=await ic.takePhoto(opts);
+      await guardarBlob(b);
+      const bm=await createImageBitmap(b).catch(()=>null);
+      if(bm)$("#cam-res").textContent=`Foto ${n}: ${bm.width}×${bm.height} · ${(bm.width*bm.height/1e6).toFixed(1)} MP`;
+      $("#cam-last").innerHTML=`<img src="${URL.createObjectURL(b)}" alt=""><b>${n}</b>`;
+    }catch(e){
+      toast("Este iPhone no deja hacer fotos seguidas en calidad completa. Usamos la cámara del sistema.");
+      cerrarCam(true);bucle();
+    }finally{pending--;if($("#cam").style.display!=="flex")renderFotos()}
+  });
+};
+$("#cam-ok").onclick=()=>cerrarCam();
+$("#cam-x").onclick=()=>cerrarCam();
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&stream)cerrarCam()});
+/* modo de respaldo: cámara del sistema, foto a foto, sin volver al formulario */
+function bucle(){enBucle=true;$("#in-cam").click()}
+// Tras cada foto, intenta abrir la cámara otra vez sola. Si iOS lo impide, un toque en cualquier sitio la abre.
+$("#in-cam").addEventListener("change",()=>{if(!enBucle)return;setTimeout(()=>{$("#loop-n").textContent=draft.fotos.length+pending;$("#loop").style.display="flex";$("#in-cam").click()},300)});
+$("#loop").addEventListener("click",e=>{if(e.target.closest("#loop-ok"))return;$("#in-cam").click()});
+$("#loop-ok").onclick=()=>{enBucle=false;$("#loop").style.display="none";renderFotos()};
+$("#b-cam").onclick=abrirCam;
+$("#b-gal").onclick=()=>$("#in-gal").click();
+["#in-cam","#in-gal"].forEach(s=>$(s).addEventListener("change",e=>{const fs=[...e.target.files];e.target.value="";addFiles(fs)}));
+
+/* ---------- guardar ---------- */
+$("#b-save").onclick=async()=>{
+  if(pending){toast("Espera a que terminen de guardarse las fotos");return}
+  if(!draft.fotos.length&&!draft.modelo&&!draft.cintura){toast("Añade al menos una foto o los datos de la prenda");return}
+  const btn=$("#b-save");btn.disabled=true;
+  const data={conModelo:!!draft.conModelo,fotos:[...draft.fotos]};FIELDS.forEach(k=>data[k]=String(draft[k]??"").trim());
+  try{
+    let num;
+    if(draft.editId){const cur=items.find(i=>i.id===draft.editId)||{};num=cur.num;const v={...cur,...data,editado:Date.now()};await store.put(v);items=items.map(i=>i.id===v.id?v:i)}
+    else{num=nextNum();const v={...data,id:"p"+String(num).padStart(4,"0")+"-"+Date.now().toString(36),num,estado:"por_subir",creado:Date.now()};await store.put(v);items.push(v)}
+    for(const b of draft.borrar)borrarFoto(b);
+    toast("Guardada "+pad(num));draft=blank(draft);saveDraft();fillForm();renderLista();window.scrollTo(0,0);
+  }catch(e){toast("No se guardó ("+(e&&e.message||"error")+")")}
+  finally{btn.disabled=false}
+};
+let vaciarArmado=false;
+$("#b-vaciar").onclick=()=>{
+  if(!vaciarArmado){vaciarArmado=true;$("#b-vaciar").textContent="¿Seguro?";setTimeout(()=>{vaciarArmado=false;$("#b-vaciar").textContent="Vaciar"},3000);return}
+  vaciarArmado=false;$("#b-vaciar").textContent="Vaciar";
+  draft.nuevas.forEach(borrarFoto);draft=blank(draft);saveDraft();fillForm();
+};
+$("#b-cancel").onclick=()=>{draft.nuevas.forEach(borrarFoto);draft=blank(draft);saveDraft();fillForm();show("lista")};
+
+/* ---------- pestañas ---------- */
+function show(t){
+  $("#alta").style.display=t==="alta"?"block":"none";$("#bar").style.display=t==="alta"?"block":"none";
+  $("#lista").style.display=t==="lista"?"block":"none";
+  $("#t-alta").setAttribute("aria-selected",t==="alta");$("#t-lista").setAttribute("aria-selected",t==="lista");
+  window.scrollTo(0,0);
+}
+$("#t-alta").onclick=()=>show("alta");$("#t-lista").onclick=()=>{renderLista();show("lista")};
+
+/* ---------- lista ---------- */
+function renderLista(){
+  const n=k=>items.filter(i=>(i.estado||"por_subir")===k).length;
+  $("#cnt-sub").textContent=n("por_subir");
+  $("#filt").innerHTML=ESTADOS.map(([k,t])=>`<button class="chip${filtro===k?" on":""}" data-filtro="${k}">${t} (${n(k)})</button>`).join("");
+  const l=items.filter(i=>(i.estado||"por_subir")===filtro).sort((a,b)=>filtro==="por_subir"?a.num-b.num:b.num-a.num);
+  $("#items").innerHTML=l.length?l.map(i=>{
+    const f=i.fotos&&i.fotos[0];
+    const sub=[i.fotos&&i.fotos.length?i.fotos.length+" fotos":"sin fotos",i.precio&&i.precio+" €",i.notas].filter(Boolean).map(esc).join(" · ");
+    return `<button class="it" data-open="${esc(i.id)}"><div class="th">${f?`<img data-foto="${esc(f)}" alt="">`:""}</div><div><div class="num">${pad(i.num)}</div><div class="tt">${esc(titulo(i)||"Sin título")}</div><small>${sub}</small></div></button>`}).join("")
+    :`<div class="empty">${filtro==="por_subir"?"No hay prendas pendientes. Da de alta la siguiente en «Nueva prenda».":"Aún no hay ninguna aquí."}</div>`;
+  hidratar($("#items"));
+}
+$("#filt").addEventListener("click",e=>{const b=e.target.closest("[data-filtro]");if(b){filtro=b.dataset.filtro;renderLista()}});
+$("#items").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)abrir(b.dataset.open)});
+
+/* ---------- ficha ---------- */
+let archivos=[];
+async function abrir(id){
+  openId=id;$("#det").style.display="block";document.body.style.overflow="hidden";renderDet();$("#det").scrollTop=0;
+  const i=items.find(x=>x.id===id);archivos=[];
+  // Se preparan las fotos antes de tocar «Guardar», porque iPhone exige que compartir salga directo del toque.
+  const fs=await Promise.all((i.fotos||[]).map(async(f,n)=>{const b=leer(await store.getFoto(f).catch(()=>null));return b?new File([b.buf],`prenda-${String(i.num).padStart(4,"0")}-${n+1}.${EXT[b.type]||"jpg"}`,{type:b.type}):null}));
+  if(openId===id)archivos=fs.filter(Boolean);
+}
+function cerrar(){openId=null;archivos=[];$("#det").style.display="none";document.body.style.overflow=""}
+$("#d-close").onclick=cerrar;
+document.addEventListener("keydown",e=>{if(!openId)return;if(e.key==="Escape")cerrar();if(e.key==="ArrowRight"||e.key==="ArrowLeft")mover(e.key==="ArrowRight"?1:-1)});
+function mover(d){const c=$("#car");if(c)c.scrollBy({left:d*c.clientWidth*.8,behavior:"smooth"})}
+const fecha=ms=>ms?new Date(ms).toLocaleDateString("es-ES"):"";
+function renderDet(){
+  if(!openId)return;const i=items.find(x=>x.id===openId);if(!i){cerrar();return}
+  $("#d-num").textContent=pad(i.num);
+  const fotos=i.fotos||[],est=i.estado||"por_subir";
+  let acts="";
+  if(est==="por_subir")acts=`<button class="pri" data-a="pub">Ya está subida: marcar como publicada</button>${fotos.length?`<button data-a="pubdel">Publicada y borrar sus fotos de la app</button>`:""}`;
+  if(est==="publicada")acts=`<div style="flex:1 1 100%"><label class="fl" for="d-pv">Precio de venta (€)</label><input id="d-pv" inputmode="decimal" value="${esc(i.precio)}"></div><button class="pri" data-a="vend">Marcar como vendida</button><button data-a="back">Volver a «por subir»</button>`;
+  if(est==="vendida")acts=`<p style="flex:1 1 100%;margin:0">Vendida el ${esc(fecha(i.fechaVenta))}${i.precioVenta?" por "+esc(i.precioVenta)+" €":""}.</p>${fotos.length?`<button data-a="delfotos">Borrar fotos (libera espacio)</button>`:""}<button data-a="back2">Volver a «publicada»</button>`;
+  $("#d-body").innerHTML=`
+    ${fotos.length?`<div class="car" id="car">${fotos.map((f,n)=>`<figure><img data-foto="${esc(f)}" alt="Foto ${n+1} de ${fotos.length}"><figcaption>${n+1} / ${fotos.length}${n?"":" · portada"}</figcaption></figure>`).join("")}</div>
+    <div class="nav"><button data-a="prev" aria-label="Foto anterior">‹</button><button data-a="next" aria-label="Foto siguiente">›</button><button class="pri" data-a="share">Guardar ${fotos.length} fotos en el carrete</button></div>`:`<p class="mute">Esta prenda no tiene fotos.</p>`}
+    <div class="box"><h3>Título <button data-copy="t">Copiar</button></h3><div class="txt" id="d-t"></div></div>
+    <div class="box"><h3>Descripción <button data-copy="d">Copiar</button></h3><div class="txt" id="d-d"></div></div>
+    <p><span class="pill">${esc(ESTADOS.find(e=>e[0]===est)[1].replace(/s$/,""))}</span> ${i.precio?"· Precio: <b>"+esc(i.precio)+" €</b>":""} ${i.fechaPub?"· Publicada el "+esc(fecha(i.fechaPub)):""}${i.notas?"<br><span class='mute'>Notas: "+esc(i.notas)+"</span>":""}</p>
+    <div class="acts">${acts}</div>
+    <div class="acts"><button data-a="edit">Editar</button><button data-a="del">Borrar prenda</button></div>`;
+  $("#d-t").textContent=titulo(i);$("#d-d").textContent=descripcion(i);
+  hidratar($("#d-body"));
+}
+async function copiar(txt,btn){
+  try{await navigator.clipboard.writeText(txt);btn.textContent="Copiado ✓"}
+  catch{const r=document.createRange();r.selectNodeContents(btn.closest(".box").querySelector(".txt"));const s=getSelection();s.removeAllRanges();s.addRange(r);btn.textContent="Mantén pulsado y copia"}
+  setTimeout(()=>btn.textContent="Copiar",2500);
+}
+function descargar(nombre,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function update(i,cambios){const v={...i,...cambios};await store.put(v);items=items.map(x=>x.id===v.id?v:x);renderLista();renderDet()}
+let delArmado=false;
+$("#d-body").addEventListener("click",async e=>{
+  const i=items.find(x=>x.id===openId);if(!i)return;
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.copy)return copiar(b.dataset.copy==="t"?titulo(i):descripcion(i),b);
+  const a=b.dataset.a;
+  try{
+    if(a==="prev")mover(-1);
+    if(a==="next")mover(1);
+    if(a==="share"){
+      if(!archivos.length){toast("Preparando fotos, vuelve a tocar en un segundo");return}
+      if(navigator.canShare&&navigator.canShare({files:archivos})){
+        try{await navigator.share({files:archivos})}catch(err){if(err&&err.name!=="AbortError")toast("No se pudo abrir el menú de compartir")}
+      }else{archivos.forEach((f,n)=>setTimeout(()=>descargar(f.name,f),n*400));toast("Descargando fotos…")}
+    }
+    if(a==="pub"){await update(i,{estado:"publicada",fechaPub:Date.now()});toast(pad(i.num)+" publicada");cerrar()}
+    if(a==="pubdel"){for(const f of i.fotos||[])await borrarFoto(f);await update(i,{estado:"publicada",fechaPub:Date.now(),fotos:[]});toast(pad(i.num)+" publicada y fotos borradas");cerrar()}
+    if(a==="back")await update(i,{estado:"por_subir"});
+    if(a==="back2")await update(i,{estado:"publicada"});
+    if(a==="vend"){const v=($("#d-pv").value||"").trim();await update(i,{estado:"vendida",fechaVenta:Date.now(),precioVenta:v});toast(pad(i.num)+" vendida")}
+    if(a==="delfotos"){for(const f of i.fotos||[])await borrarFoto(f);await update(i,{fotos:[]})}
+    if(a==="edit"){
+      if(!draft.editId&&(draft.fotos.length||draft.modelo||draft.cintura)){toast("Guarda o vacía primero la prenda que tienes a medias");return}
+      draft={...blank(draft),editId:i.id,fotos:[...(i.fotos||[])],conModelo:!!i.conModelo};FIELDS.forEach(k=>draft[k]=i[k]||"");
+      saveDraft();cerrar();fillForm();show("alta");
+    }
+    if(a==="del"){
+      if(!delArmado){delArmado=true;b.textContent="Toca otra vez para borrar";setTimeout(()=>{delArmado=false;b.textContent="Borrar prenda"},3000);return}
+      delArmado=false;for(const f of i.fotos||[])await borrarFoto(f);await store.del(i.id);items=items.filter(x=>x.id!==i.id);renderLista();toast(pad(i.num)+" borrada");cerrar();
+    }
+  }catch(err){toast("No se pudo hacer ("+(err&&err.message||"error")+")")}
+});
+
+/* ---------- ajustes y CSV ---------- */
+function renderAjustes(){$("#a-altura").value=cfg.altura||"";$("#a-pie").value=cfg.pie||"";$("#a-cierre").value=cfg.cierre||""}
+$("#b-aj").onclick=()=>{cfg={altura:$("#a-altura").value.trim(),pie:$("#a-pie").value.trim(),cierre:$("#a-cierre").value.trim()};ls.set("ev-cfg",cfg);renderTag();toast("Texto guardado")};
+$("#b-ajdef").onclick=()=>{cfg={...DEF};ls.set("ev-cfg",cfg);renderAjustes();renderTag();toast("Texto original recuperado")};
+$("#ajustes").addEventListener("toggle",async e=>{if(!e.target.open||!navigator.storage||!navigator.storage.estimate)return;try{const u=await navigator.storage.estimate();$("#uso").textContent=`Espacio usado por la app: ${(u.usage/1048576).toFixed(0)} MB`}catch{}});
+$("#b-csv").onclick=async()=>{
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const head=["Nº","Estado","Título","Precio","Precio venta","Alta","Publicada","Vendida","Cintura","Muslo","Longitud","Tobillo","Defectos","Notas","Fotos"];
+  const rows=[...items].sort((a,b)=>a.num-b.num).map(i=>[i.num,(ESTADOS.find(e=>e[0]===(i.estado||"por_subir"))||[,""])[1],titulo(i),i.precio,i.precioVenta,fecha(i.creado),fecha(i.fechaPub),fecha(i.fechaVenta),i.cintura,i.muslo,i.longitud,i.tobillo,i.defectos,i.notas,(i.fotos||[]).length]);
+  const f=new File(["﻿"+[head,...rows].map(r=>r.map(q).join(";")).join("\r\n")],"prendas-vinted.csv",{type:"text/csv"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch{}}else descargar(f.name,f);
+};
+
+/* ---------- arranque ---------- */
+fillForm();renderAjustes();show("alta");
+store.all().then(v=>{items=v||[];renderTag();renderLista();
+  // Limpia fotos de un borrador que apunte a fotos que ya no existen
+}).catch(()=>toast("Este navegador no deja guardar datos. Abre la app desde Safari."));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
